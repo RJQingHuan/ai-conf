@@ -1,0 +1,45 @@
+{
+  "name": "ai-sync-hub",
+  "version": "1.0.0",
+  "description": "Cross-platform AI configuration sync tool for MCP, skills, prompts - sync to VSCode, Codex, Qoder and more",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
+  },
+  "keywords": ["ai", "mcp", "prompt", "sync", "vscode", "codex"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0"
+  },
+  "build": {
+    "appId": "com.aisynchub.app",
+    "productName": "AI Sync Hub",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis", "zip"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Development"
+    }
+  }
+}

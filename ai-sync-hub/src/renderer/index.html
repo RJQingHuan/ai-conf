@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;">
+  <title>AI Sync Hub</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo-section">
+        <h1>🔄 AI Sync Hub</h1>
+        <p class="subtitle">Cross-platform AI Config Manager</p>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-view="profiles">
+          <span class="icon">📋</span>
+          Profiles
+        </button>
+        <button class="nav-btn" data-view="targets">
+          <span class="icon">🎯</span>
+          Targets
+        </button>
+        <button class="nav-btn" data-view="sync">
+          <span class="icon">🔄</span>
+          Sync
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button id="importBtn" class="action-btn secondary">
+          <span class="icon">📥</span> Import
+        </button>
+        <button id="exportAllBtn" class="action-btn secondary">
+          <span class="icon">📤</span> Export All
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Profiles View -->
+      <section id="profilesView" class="view active">
+        <div class="view-header">
+          <h2>Configuration Profiles</h2>
+          <button id="addProfileBtn" class="primary-btn">
+            <span class="icon">➕</span> New Profile
+          </button>
+        </div>
+        
+        <div id="profilesList" class="cards-grid">
+          <!-- Profiles will be rendered here -->
+        </div>
+      </section>
+      
+      <!-- Targets View -->
+      <section id="targetsView" class="view">
+        <div class="view-header">
+          <h2>Sync Targets</h2>
+          <button id="addTargetBtn" class="primary-btn">
+            <span class="icon">➕</span> Add Target
+          </button>
+        </div>
+        
+        <div id="targetsList" class="list-container">
+          <!-- Targets will be rendered here -->
+        </div>
+      </section>
+      
+      <!-- Sync View -->
+      <section id="syncView" class="view">
+        <div class="view-header">
+          <h2>Sync Configuration</h2>
+        </div>
+        
+        <div class="sync-container">
+          <div class="sync-panel">
+            <h3>Select Profile</h3>
+            <select id="syncProfileSelect" class="form-select">
+              <option value="">Choose a profile...</option>
+            </select>
+          </div>
+          
+          <div class="sync-arrow">→</div>
+          
+          <div class="sync-panel">
+            <h3>Select Target</h3>
+            <select id="syncTargetSelect" class="form-select">
+              <option value="">Choose a target...</option>
+            </select>
+          </div>
+          
+          <button id="executeSyncBtn" class="primary-btn large">
+            <span class="icon">🚀</span> Execute Sync
+          </button>
+          
+          <div id="syncResult" class="sync-result"></div>
+        </div>
+        
+        <div class="quick-sync-section">
+          <h3>Quick Sync All</h3>
+          <p>Sync the selected profile to all enabled targets</p>
+          <button id="quickSyncAllBtn" class="primary-btn">
+            <span class="icon">⚡</span> Sync to All Targets
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+  
+  <!-- Modal for Profile Editor -->
+  <div id="profileModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">Edit Profile</h3>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="profileForm">
+          <input type="hidden" id="profileId">
+          
+          <div class="form-group">
+            <label for="profileName">Profile Name *</label>
+            <input type="text" id="profileName" required placeholder="e.g., My Development Setup">
+          </div>
+          
+          <div class="form-section">
+            <h4>MCP Servers</h4>
+            <div id="mcpServersList"></div>
+            <button type="button" id="addMcpServerBtn" class="secondary-btn">+ Add MCP Server</button>
+          </div>
+          
+          <div class="form-section">
+            <h4>Skills</h4>
+            <div id="skillsList"></div>
+            <button type="button" id="addSkillBtn" class="secondary-btn">+ Add Skill</button>
+          </div>
+          
+          <div class="form-section">
+            <h4>Prompts</h4>
+            <div id="promptsList"></div>
+            <button type="button" id="addPromptBtn" class="secondary-btn">+ Add Prompt</button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelProfileBtn" class="secondary-btn">Cancel</button>
+        <button id="saveProfileBtn" class="primary-btn">Save Profile</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal for Target Editor -->
+  <div id="targetModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="targetModalTitle">Add Target</h3>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="targetForm">
+          <input type="hidden" id="targetId">
+          
+          <div class="form-group">
+            <label for="targetName">Target Name *</label>
+            <input type="text" id="targetName" required placeholder="e.g., My VSCode">
+          </div>
+          
+          <div class="form-group">
+            <label for="targetType">Tool Type *</label>
+            <select id="targetType" required>
+              <option value="vscode">Visual Studio Code</option>
+              <option value="codex">OpenAI Codex</option>
+              <option value="qoder">Qoder</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          
+          <div class="form-group" id="customPathGroup" style="display: none;">
+            <label for="targetCustomPath">Custom Path</label>
+            <div class="path-input-group">
+              <input type="text" id="targetCustomPath" placeholder="/path/to/config">
+              <button type="button" id="browsePathBtn" class="secondary-btn">Browse</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelTargetBtn" class="secondary-btn">Cancel</button>
+        <button id="saveTargetBtn" class="primary-btn">Save Target</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+  
+  <script src="renderer.js"></script>
+</body>
+</html>
